@@ -8,7 +8,7 @@ let S;try{S=scal(JSON.parse(localStorage.getItem(KEY)))}catch(e){S=domyslny()}
 let blad=false;
 function zapisz(){const gr=klucz(dodajDni(pon(new Date()),-28));for(const m of[S.tyg,S.zak])for(const k in m)if(k<gr)delete m[k];
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!blad){blad=true;toast('Nie udało się zapisać. Zwolnij miejsce w telefonie.')}}}
-const dzis=new Date();let tab='plan',tyg=klucz(pon(dzis)),dz=(dzis.getDay()+6)%7,zakr=0,fSl='s',szuk='';
+const dzis=new Date();let tab='plan',tyg=klucz(pon(dzis)),dz=(dzis.getDay()+6)%7,fSl='s',szuk='';
 let tT;function toast(t){const e=$('#toast');($('#dlg').open?$('#dlg'):document.body).append(e);e.textContent=t;e.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>e.classList.remove('on'),2600)}
 const MC=['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];
 const data=d=>d.getDate()+' '+MC[d.getMonth()];
@@ -51,20 +51,22 @@ function wGot(){
     return`<section class="card"><h2>${DNIP[i][0].toUpperCase()+DNIP[i].slice(1)} wieczorem, ${data(w)}</h2><p class="mut">Razem ok. ${a.reduce((s,p)=>s+p.r.min,0)} min, krócej, gdy coś piecze się obok.</p><ul class="list">${a.map(p=>`<li><button class="lnk" data-a="otworz" data-v="${p.id}"><span><b style="font-weight:600">${esc(p.r.n)}</b><br><span class="mut">${NAZ[p.sl]} na ${naDni(p.b)}, pojemników: ${p.por.length}</span></span><span class="r">${p.r.min} min</span></button></li>`).join('')}</ul></section>`}).join('')+
   `<section class="card"><h2>Przechowywanie</h2><p>Wystudź jedzenie i włóż do lodówki w ciągu 2 godzin, ryż jak najszybciej. Porcję na drugi dzień zjedz najpóźniej 48 godzin po ugotowaniu. Babeczki, placki, naleśniki i dania jednogarnkowe możesz zamrozić.</p></section>`}
 
-const ZAK=[['Cały tydzień',0,6],['Pon–Czw',0,3],['Pt–Ndz',4,6]];
-function stanZak(){return S.zak[tyg]=S.zak[tyg]||{ok:{},wl:[]}}
+function stanZak(){const z=S.zak[tyg]=S.zak[tyg]||{ok:{},wl:[]};if(!Array.isArray(z.dni))z.dni=[0,1,2,3,4,5,6];return z}
+function opisDni(a){if(a.length===7)return'cały tydzień';const c=a.every((d,i)=>!i||d===a[i-1]+1);return c&&a.length>1?DNI[a[0]]+'–'+DNI[a[a.length-1]]:a.map(d=>DNI[d]).join(', ')}
 function wZak(){
-  const[,a,b]=ZAK[zakr],Z=zakupy(S,tyg,a,b),z=stanZak();
-  const poz=(id,n,r,del)=>`<li><label class="chk"><input type="checkbox" data-c="kup" data-v="${esc(id)}" ${z.ok[id]?'checked':''}><span class="x">${esc(n)}</span><span class="r">${r}</span></label>${del||''}</li>`;
+  const z=stanZak(),sel=z.dni,ks=sel.join('')+':';
+  const wyb=`<section class="card"><h2>Na które dni?</h2><div class="tdni">${DNI.map((n,d)=>`<label><input type="checkbox" data-c="zdz" data-v="${d}" ${sel.includes(d)?'checked':''}>${n}<span class="mut" style="font-size:12px">${dzien(d).getDate()}</span></label>`).join('')}</div><div class="row"><button class="btn alt" data-a="zdni" data-v="all">Cały tydzień</button><button class="btn alt" data-a="zdni" data-v="none">Wyczyść</button></div><p class="mut" style="margin-top:10px">Danie gotowane na 2 dni liczy się tylko w części na wybrane dni.</p></section>`;
+  if(!sel.length)return wyb+`<p class="card">Zaznacz przynajmniej jeden dzień, a pojawi się lista.</p>`;
+  const Z=zakupy(S,tyg,sel);
+  const poz=(id,n,r)=>`<li><label class="chk"><input type="checkbox" data-c="kup" data-v="${esc(id)}" ${z.ok[id]?'checked':''}><span class="x">${esc(n)}</span><span class="r">${r}</span></label></li>`;
   const sek=(n,li)=>li?`<section class="kat"><h2>${n}</h2><div class="card" style="padding:2px 14px"><ul class="list">${li}</ul></div></section>`:'';
-  return`<div class="chips">${ZAK.map((x,i)=>`<button data-a="zakr" data-v="${i}" aria-pressed="${i===zakr}">${x[0]}</button>`).join('')}</div>`+
-  KAT.map((n,k)=>sek(n,Z.kat[k].map(x=>poz(zakr+':'+x.id,x.p.n,ilosc(x.p,x.g,1))).join('')+z.wl.map((w,i)=>w.k===k?`<li style="display:flex;align-items:center"><label class="chk" style="flex:1"><input type="checkbox" data-c="kup" data-v="w:${esc(w.n)}" ${z.ok['w:'+w.n]?'checked':''}><span class="x">${esc(w.n)}</span></label><button class="ico" style="border:0" data-a="uswl" data-v="${i}" aria-label="Usuń ${esc(w.n)}">×</button></li>`:'').join(''))).join('')+
-  sek('Sprawdź, czy masz w domu',Z.dom.map(x=>poz(zakr+':'+x.id,x.p.n,ilosc(x.p,x.g,1))).join('')+(Z.sp.length?`<li style="padding:11px 0">Przyprawy: ${esc(Z.sp.join(', '))}</li>`:''))+
+  return wyb+KAT.map((n,k)=>sek(n,Z.kat[k].map(x=>poz(ks+x.id,x.p.n,ilosc(x.p,x.g,1))).join('')+z.wl.map((w,i)=>w.k===k?`<li style="display:flex;align-items:center"><label class="chk" style="flex:1"><input type="checkbox" data-c="kup" data-v="w:${esc(w.n)}" ${z.ok['w:'+w.n]?'checked':''}><span class="x">${esc(w.n)}</span></label><button class="ico" style="border:0" data-a="uswl" data-v="${i}" aria-label="Usuń ${esc(w.n)}">×</button></li>`:'').join(''))).join('')+
+  sek('Sprawdź, czy masz w domu',Z.dom.map(x=>poz(ks+x.id,x.p.n,ilosc(x.p,x.g,1))).join('')+(Z.sp.length?`<li style="padding:11px 0">Przyprawy: ${esc(Z.sp.join(', '))}</li>`:''))+
   `<form class="card" data-f="dopisz"><h2>Dopisz coś od siebie</h2><div class="g2"><input name="n" placeholder="np. kawa" aria-label="Nazwa" required maxlength="60"><select name="k" aria-label="Kategoria">${KAT.map((n,i)=>`<option value="${i}" ${i===7?'selected':''}>${n}</option>`).join('')}</select></div><button class="btn alt">Dopisz do listy</button></form>
   <div class="row"><button class="btn" data-a="wyslij">Wyślij listę</button><button class="btn alt" data-a="odznacz">Odznacz wszystko</button></div>`}
-function tekstZak(){const[n,a,b]=ZAK[zakr],Z=zakupy(S,tyg,a,b),z=stanZak();let t='Zakupy '+n.toLowerCase()+' ('+data(dzien(a))+'–'+data(dzien(b))+')\n';
-  KAT.forEach((n,k)=>{const l=Z.kat[k].filter(x=>!z.ok[zakr+':'+x.id]).map(x=>'- '+x.p.n+': '+ilosc(x.p,x.g,1)).concat(z.wl.filter(w=>w.k===k&&!z.ok['w:'+w.n]).map(w=>'- '+w.n));if(l.length)t+='\n'+n.toUpperCase()+'\n'+l.join('\n')+'\n'});
-  const d=Z.dom.filter(x=>!z.ok[zakr+':'+x.id]).map(x=>x.p.n);if(d.length||Z.sp.length)t+='\nSPRAWDŹ W DOMU\n'+d.concat(Z.sp).join(', ')+'\n';return t}
+function tekstZak(){const z=stanZak(),sel=z.dni,ks=sel.join('')+':',Z=zakupy(S,tyg,sel);let t='Zakupy: '+opisDni(sel)+' ('+(sel.length>1&&dzien(sel[0]).getMonth()===dzien(sel[sel.length-1]).getMonth()?dzien(sel[0]).getDate()+'–'+data(dzien(sel[sel.length-1])):data(dzien(sel[0]))+(sel.length>1?'–'+data(dzien(sel[sel.length-1])):''))+')\n';
+  KAT.forEach((n,k)=>{const l=Z.kat[k].filter(x=>!z.ok[ks+x.id]).map(x=>'- '+x.p.n+': '+ilosc(x.p,x.g,1)).concat(z.wl.filter(w=>w.k===k&&!z.ok['w:'+w.n]).map(w=>'- '+w.n));if(l.length)t+='\n'+n.toUpperCase()+'\n'+l.join('\n')+'\n'});
+  const d=Z.dom.filter(x=>!z.ok[ks+x.id]).map(x=>x.p.n);if(d.length||Z.sp.length)t+='\nSPRAWDŹ W DOMU\n'+d.concat(Z.sp).join(', ')+'\n';return t}
 
 const SLP={s:'Śniadania',o:'Obiady',k:'Kolacje',p:'Przekąski'};
 function lista(a,akc,ekstra=()=>''){return`<ul class="list">${a.map(r=>{const n=baza(S,r);return`<li><button class="lnk" data-a="${akc}" data-v="${r.id}"><span><b style="font-weight:600">${S.ulu.includes(r.id)?'★ ':''}${esc(r.n)}</b><br><span class="mut">${esc(r.typ)}, ${r.min} min${ekstra(r)}</span></span><span class="r">B ${Math.round(n.b*400/n.kcal)}%<br>T ${Math.round(n.t*900/n.kcal)}%<br>W ${Math.round(n.w*400/n.kcal)}%</span></button></li>`}).join('')}</ul>`}
@@ -154,7 +156,7 @@ async function kopiuj(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)
 const przel=(a,x)=>{const i=a.indexOf(x);i<0?a.push(x):a.splice(i,1);return i<0};
 
 const A={
- tab(v){if(v==='ust')S.start=S.start||0;tab=v;rys();scrollTo(0,0)},tyg(v){tyg=klucz(dodajDni(zKlucza(tyg),+v));rys()},dz(v){dz=+v;rys()},zakr(v){zakr=+v;rys()},fsl(v){fSl=v;rys()},
+ tab(v){if(v==='ust')S.start=S.start||0;tab=v;rys();scrollTo(0,0)},tyg(v){tyg=klucz(dodajDni(zKlucza(tyg),+v));rys()},dz(v){dz=+v;rys()},zdni(v){stanZak().dni=v==='all'?[0,1,2,3,4,5,6]:[];rys()},fsl(v){fSl=v;rys()},
  otworz:pokaz,przepis:pokazPrz,zamk(){$('#dlg').close()},zamien,
  pin(sl){const T=S.tyg[tyg],k=sl+bloki(S,sl).find(b=>b.includes(dz))[0];T.pin[k]=T.pin[k]?0:1;rys();toast(T.pin[k]?'Przypięte, losowanie tego nie zmieni':'Odpięte')},
  wybierz(id){ustaw(id,cel.sl,cel.b);$('#dlg').close();rys();toast('Zamienione')},
@@ -170,13 +172,14 @@ const A={
  nowy(){edytor({id:'',n:'',sl:fSl,typ:'',min:20,d:fSl==='k'?1:2,szt:0,ing:[{p:'jajko',g:56,i:false}],sp:'',k:[],tw:false})},nowyp:nowyProd,
  skl(){$('#sk').insertAdjacentHTML('beforeend',wiersz({p:'maka',g:50,i:false}));edSuma()},sklus(v,e){e.closest('.w').remove();edSuma()},
  uswl(i){stanZak().wl.splice(+i,1);rys()},odznacz(){stanZak().ok={};rys()},
- async wyslij(){const t=tekstZak();if(navigator.share){try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}}kopiuj(t,'Lista skopiowana')},
+ async wyslij(){if(!stanZak().dni.length){toast('Zaznacz dni');return}const t=tekstZak();if(navigator.share){try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}}kopiuj(t,'Lista skopiowana')},
  kalk(i){kalk(+i)},tryb(v,e){S.os[+e.dataset.o].tryb=v;rys()},bezus(id){przel(S.bez,id);rys()},
  kod(){kopiuj(koduj(),'Kod skopiowany')},
  wklej(){okno('Wklej kod',`<form data-f="kod" class="card"><p class="mut">Zastąpi to wszystkie dane w tym telefonie.</p><label class="f"><span>Kod z drugiego telefonu</span><textarea name="t" rows="6" required></textarea></label><button class="btn">Wczytaj</button></form>`)}
 };
 document.addEventListener('click',e=>{if(e.target===$('#dlg')){$('#dlg').close();return}const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v,b)});
 document.addEventListener('change',e=>{const t=e.target,c=t.dataset.c,o=t.dataset.o,k=t.dataset.k;if(t.closest('#sk')){edSuma();return}if(!c){if(t.dataset.i==='cel'){const x=S.os[o];if(x.tryb==='gkg'){x.bkg=CELB[x.cel];$('main [data-k=bkg][data-o="'+o+'"]').value=x.bkg;$('#mk'+o).innerHTML=opisMk(x);toast('Białko ustawione na '+licz(x.bkg)+' g/kg, możesz je zmienić')}}if(['ud','mk','cel'].includes(t.dataset.i))zapisz();return}
+  if(c==='zdz'){const z=stanZak();przel(z.dni,+t.dataset.v);z.dni.sort((a,b)=>a-b);const y=scrollY;rys();scrollTo(0,y);return}
   if(c==='kup'){stanZak().ok[t.dataset.v]=t.checked?1:0;zapisz();return}
   if(c==='trd'){przel(S.os[o].tr,+t.dataset.v)}
   if(c==='os'){const v=k==='waga'?Math.round(+t.value*10)/10:Math.round(+t.value);if(k==='waga'&&!t.value){S.os[o].waga=0}else{S.os[o][k]=Math.min(+t.max,Math.max(+t.min,v||0));if(k==='kcal')S.start=1;if(v!==S.os[o][k])toast('Ustawiono '+licz(S.os[o][k])+(k==='waga'?' kg':' kcal')+', najbliższą dozwoloną wartość')}}

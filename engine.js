@@ -120,9 +120,11 @@ function policz(S,k){
   bloki(S,'k').forEach(b=>partia('k',b));
   return{T,dni,part}}
 
-function zakupy(S,k,od,doo){
-  const W=policz(S,k),m={},sp=new Set();
-  W.part.filter(p=>p.b[0]>=od&&p.b[0]<=doo).forEach(P=>{P.masa.forEach(x=>m[x.p]=(m[x.p]||0)+x.g);P.por.forEach(x=>{for(const id in x.q)m[id]=(m[id]||0)+x.q[id]});
+// dni: tablica dni tygodnia 0–6; partia dzielona na 2 dni liczy się proporcjonalnie do wybranych dni
+function zakupy(S,k,dni){
+  const W=policz(S,k),m={},sp=new Set(),D=new Set(dni);
+  W.part.forEach(P=>{const sel=P.por.filter(x=>D.has(x.d));if(!sel.length)return;const fr=sel.length===P.por.length?1:sel.reduce((a,x)=>a+x.ud,0);
+    P.masa.forEach(x=>m[x.p]=(m[x.p]||0)+x.g*fr);sel.forEach(x=>{for(const id in x.q)m[id]=(m[id]||0)+x.q[id]});
     (P.r.sp||'').split(',').map(x=>x.trim()).filter(Boolean).forEach(x=>sp.add(x))});
   const kat=KAT.map(()=>[]),dom=[];
   for(const id in m){const p=prod(S,id);(p.fl.includes('s')?dom:kat[p.kat]).push({id,g:m[id],p})}
