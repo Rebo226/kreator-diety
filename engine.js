@@ -3,7 +3,7 @@ const PROD0={};PROD_TXT.trim().split('\n').forEach(l=>{const a=l.split('|');PROD
 const SLOTY=['s','d','o','p','k'];
 const NAZ={s:'Śniadanie',d:'Drugi posiłek',o:'Obiad',p:'Przekąska',k:'Kolacja'};
 const DNI=['Pon','Wt','Śr','Czw','Pt','Sob','Ndz'],DNIP=['poniedziałek','wtorek','środa','czwartek','piątek','sobota','niedziela'];
-const osoba=(n,kcal,d)=>({n,kcal,b:20,t:30,m:{s:1,d,o:1,p:0,k:1},u:{s:25,d:15,o:30,p:10,k:20},tr:[],trk:300,odz:0});
+const osoba=(n,kcal,d)=>({n,kcal,b:20,t:30,m:{s:1,d,o:1,p:0,k:1},u:{s:25,d:15,o:30,p:10,k:20},tr:[],trk:300,odz:0,waga:0,tryb:'gkg',bkg:2,tkg:.9,cel:0});
 const domyslny=()=>({v:1,start:0,os:[osoba('Osoba 1',2500,'jak'),osoba('Osoba 2',1900,'brak')],
  reg:{s:{m:0,e:0,dni:2},d:{m:0,e:0,dni:2},o:{m:1,e:1,dni:2},p:{m:0,e:0,dni:2},k:{m:0,e:0,dni:1}},
  bez:[],ulu:[],ukr:[],prod:{},rec:[],tyg:{},zak:{}});
@@ -17,7 +17,11 @@ const sumN=(a,b)=>({kcal:a.kcal+b.kcal,b:a.b+b.b,t:a.t+b.t,w:a.w+b.w});
 const baza=(S,r)=>r.ing.reduce((a,x)=>dod(a,prod(S,x.p),x.g),N0());
 
 function bloki(S,sl){const n=S.reg[sl].dni,o=[];for(let i=0;i<7;i+=n)o.push(Array.from({length:Math.min(n,7-i)},(_,k)=>i+k));return o}
-function celDnia(o,d){const tr=o.tr.includes(d)?+o.trk||0:0;return{kcal:o.kcal+tr,b:o.kcal*o.b/400,t:o.kcal*o.t/900,w:o.kcal*(100-o.b-o.t)/400+tr/4}}
+const CELM={'-2':-.2,'-1':-.1,'0':0,'1':.05,'2':.1},CELN={'-2':'Szybsze chudnięcie','-1':'Chudnięcie','0':'Utrzymanie wagi','1':'Lekka masa','2':'Masa'},CELB={'-2':2.2,'-1':2,'0':1.6,'1':1.8,'2':1.8};
+const kcalDnia=o=>Math.round(o.kcal*(1+(CELM[o.cel]||0))/10)*10;
+const gkg=o=>o.tryb==='gkg'&&o.waga>0;
+function makro(o){const K=kcalDnia(o);if(gkg(o)){const b=o.bkg*o.waga,t=o.tkg*o.waga;return{kcal:K,b,t,w:(K-4*b-9*t)/4}}return{kcal:K,b:K*o.b/400,t:K*o.t/900,w:K*(100-o.b-o.t)/400}}
+function celDnia(o,d){const m=makro(o),tr=o.tr.includes(d)?+o.trk||0:0;return{kcal:m.kcal+tr,b:m.b,t:m.t,w:Math.max(0,m.w)+tr/4}}
 function udzial(o,sl){const s=SLOTY.filter(x=>jePos(o,x)).reduce((a,x)=>a+o.u[x],0);return jePos(o,sl)&&s?o.u[sl]/s:0}
 const skala=(c,k)=>({kcal:c.kcal*k,b:c.b*k,t:c.t*k,w:c.w*k});
 

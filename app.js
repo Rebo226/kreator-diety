@@ -29,7 +29,7 @@ function rys(){
 
 function wPlan(){
   const W=policz(S,tyg),D=W.dni[dz];let h='';
-  if(!S.start)h+=`<div class="info"><h3>Zacznij od kaloryczności</h3><p>Teraz wpisane są przykładowe wartości: ${S.os.map(o=>o.kcal).join(' i ')} kcal. Ustaw swoje, a porcje przeliczą się same.</p><p style="margin-top:10px"><button class="btn" data-a="tab" data-v="ust">Ustaw osoby</button></p></div>`;
+  if(!S.start)h+=`<div class="info"><h3>Zacznij od kaloryczności</h3><p>Teraz wpisane są przykładowe wartości: ${S.os.map(o=>o.kcal).join(' i ')} kcal. Wpisz masę ciała i kalorie, wybierz cel, a porcje przeliczą się same.</p><p style="margin-top:10px"><button class="btn" data-a="tab" data-v="ust">Ustaw osoby</button></p></div>`;
   h+=`<section class="sum">${S.os.map((o,i)=>`<div class="os p${i}"><span class="n">${esc(o.n)}${o.tr.includes(dz)?' (trening)':''}</span><span><b>${Math.round(D[i].sum.kcal)}</b> z ${Math.round(D[i].cel.kcal)} kcal</span>${pasek(D[i].sum)}${mk(D[i].sum)}</div>`).join('')}</section>`;
   for(const sl of['s','d','o','p','k']){
     if(!S.os.some(o=>jePos(o,sl)))continue;
@@ -73,17 +73,23 @@ const listaPrz=()=>{const q=szuk.toLowerCase(),a=wszystkie(S).filter(r=>r.sl===f
 function wPrz(){return`<div class="chips">${Object.keys(SLP).map(k=>`<button data-a="fsl" data-v="${k}" aria-pressed="${k===fSl}">${SLP[k]}</button>`).join('')}</div><input type="search" data-i="szuk" value="${esc(szuk)}" placeholder="Szukaj po nazwie lub składniku" aria-label="Szukaj przepisu" style="margin-bottom:12px;background:#fff"><div id="lp">${listaPrz()}</div><div class="row"><button class="btn" data-a="nowy">Dodaj przepis</button><button class="btn alt" data-a="nowyp">Dodaj produkt</button></div>`}
 
 function wUst(){
-  return S.os.map((o,i)=>{const w=100-o.b-o.t;return`<section class="card p${i}" style="border-top:5px solid var(--c)"><label class="f"><span>Imię</span><input data-i="os" data-o="${i}" data-k="n" value="${esc(o.n)}" maxlength="20"></label>
-  <label class="f"><span>Kalorie na dzień</span><input type="number" inputmode="numeric" min="1200" max="6000" step="10" data-c="os" data-o="${i}" data-k="kcal" value="${o.kcal}"></label>
-  <p style="margin:-2px 0 12px"><button class="btn alt" data-a="kalk" data-v="${i}">Policz z wagi i wzrostu</button></p>
-  <h3>Makroskładniki</h3><p id="mk${i}">${opisMk(o)}</p>
-  <label class="f"><span>Białko</span><input type="range" min="10" max="40" data-i="mk" data-o="${i}" data-k="b" value="${o.b}"></label>
-  <label class="f"><span>Tłuszcz (węglowodany to reszta)</span><input type="range" min="15" max="50" data-i="mk" data-o="${i}" data-k="t" value="${o.t}"></label>
+  return S.os.map((o,i)=>`<section class="card p${i}" style="border-top:5px solid var(--c)"><div class="g2"><label class="f"><span>Imię</span><input data-i="os" data-o="${i}" data-k="n" value="${esc(o.n)}" maxlength="20"></label>
+  <label class="f"><span>Masa ciała (kg)</span><input type="number" inputmode="decimal" step="0.1" min="30" max="250" data-c="os" data-o="${i}" data-k="waga" value="${o.waga||''}" placeholder="np. 75"></label></div>
+  <label class="f"><span>Kalorie na utrzymanie wagi</span><input type="number" inputmode="numeric" min="1200" max="6000" step="10" data-c="os" data-o="${i}" data-k="kcal" value="${o.kcal}"></label>
+  <p style="margin:-2px 0 14px"><button class="btn alt" data-a="kalk" data-v="${i}">Policz z wagi i wzrostu</button></p>
+  <label class="f"><span id="cel${i}">${opisCel(o)}</span><input type="range" min="-2" max="2" step="1" data-i="cel" data-o="${i}" value="${o.cel}" list="cell"></label>
+  <div class="mut" style="display:flex;justify-content:space-between;margin:-8px 0 14px"><span>Chudnięcie</span><span>Utrzymanie</span><span>Masa</span></div>
+  <h3>Makroskładniki</h3><div class="seg" style="margin:8px 0 10px"><button data-a="tryb" data-o="${i}" data-v="gkg" aria-pressed="${o.tryb==='gkg'}">Gramy na kg</button><button data-a="tryb" data-o="${i}" data-v="pct" aria-pressed="${o.tryb!=='gkg'}">Procenty</button></div>
+  <div id="mk${i}" style="margin-bottom:10px">${opisMk(o)}</div>
+  ${o.tryb==='gkg'?`<label class="f"><span>Białko na kg masy ciała</span><input type="range" min="1.2" max="3" step="0.1" data-i="mk" data-o="${i}" data-k="bkg" value="${o.bkg}"></label>
+  <label class="f"><span>Tłuszcz na kg (węglowodany to reszta kalorii)</span><input type="range" min="0.5" max="1.5" step="0.05" data-i="mk" data-o="${i}" data-k="tkg" value="${o.tkg}"></label>`:`<label class="f"><span>Białko</span><input type="range" min="10" max="40" data-i="mk" data-o="${i}" data-k="b" value="${o.b}"></label>
+  <label class="f"><span>Tłuszcz (węglowodany to reszta)</span><input type="range" min="15" max="50" data-i="mk" data-o="${i}" data-k="t" value="${o.t}"></label>`}
   <label class="chk prze" style="margin-bottom:8px"><input type="checkbox" data-c="odz" data-o="${i}" ${o.odz?'checked':''}><span class="x">Ma odżywkę białkową<br><span class="mut">Dodaje ją do słodkich śniadań i przekąsek, gdy brakuje białka</span></span></label>
+  <h3>Dni treningowe</h3><p class="mut">W te dni dochodzą kalorie z węglowodanów.</p><div class="tdni">${DNI.map((n,d)=>`<label><input type="checkbox" data-c="trd" data-o="${i}" data-v="${d}" ${o.tr.includes(d)?'checked':''}>${n}</label>`).join('')}</div>
+  <label class="f"><span>Dodatkowe kalorie w dzień treningowy</span><input type="number" inputmode="numeric" min="0" max="3000" step="50" data-c="os" data-o="${i}" data-k="trk" value="${o.trk}"></label>
   <h3>Posiłki</h3><div style="margin-bottom:12px">${['s','o','p','k'].map(sl=>`<label class="chk prze"><input type="checkbox" data-c="pos" data-o="${i}" data-k="${sl}" ${o.m[sl]?'checked':''}><span class="x">${NAZ[sl]}</span></label>`).join('')}
   <label class="f"><span>Drugi posiłek do pracy</span><select data-c="dr" data-o="${i}">${[['brak','Brak'],['jak','Taki sam jak śniadanie'],['inny','Inny niż śniadanie']].map(([v,n])=>`<option value="${v}" ${o.m.d===v?'selected':''}>${n}</option>`).join('')}</select></label></div>
-  <details><summary>Wielkość posiłków</summary>${SLOTY.filter(sl=>jePos(o,sl)).map(sl=>`<label class="f"><span id="u${i}${sl}">${NAZ[sl]}: ${Math.round(udzial(o,sl)*100)}% kalorii</span><input type="range" min="5" max="50" data-i="ud" data-o="${i}" data-k="${sl}" value="${o.u[sl]}"></label>`).join('')}</details>
-  <details ${o.tr.length?'open':''}><summary>Dni treningowe</summary><p class="mut">W te dni dochodzą kalorie z węglowodanów.</p><div class="seg" style="margin:8px 0 12px">${DNI.map((n,d)=>`<button data-a="tr" data-o="${i}" data-v="${d}" aria-pressed="${o.tr.includes(d)}">${n}</button>`).join('')}</div><label class="f"><span>Dodatkowe kalorie</span><input type="number" inputmode="numeric" min="0" max="3000" step="50" data-c="os" data-o="${i}" data-k="trk" value="${o.trk}"></label></details></section>`}).join('')+
+  <details><summary>Wielkość posiłków</summary>${SLOTY.filter(sl=>jePos(o,sl)).map(sl=>`<label class="f"><span id="u${i}${sl}">${NAZ[sl]}: ${Math.round(udzial(o,sl)*100)}% kalorii</span><input type="range" min="5" max="50" data-i="ud" data-o="${i}" data-k="${sl}" value="${o.u[sl]}"></label>`).join('')}</details></section>`).join('')+
   `<section class="card"><h2>Zasady posiłków</h2>${SLOTY.map(sl=>`<details ${sl==='o'?'open':''}><summary>${NAZ[sl]}</summary>
   <label class="chk prze"><input type="checkbox" data-c="reg" data-o="${sl}" data-k="m" ${S.reg[sl].m?'checked':''}><span class="x">Bez mleka i nabiału</span></label>
   <label class="chk prze"><input type="checkbox" data-c="reg" data-o="${sl}" data-k="e" ${S.reg[sl].e?'checked':''}><span class="x">Jajko tylko na twardo</span></label>
@@ -92,7 +98,15 @@ function wUst(){
   <section class="card"><h2>Czego nie jemy</h2><div class="seg" style="margin:8px 0">${S.bez.map(id=>prod(S,id)?`<button data-a="bezus" data-v="${id}" aria-label="Usuń z listy: ${esc(prod(S,id).n)}">${esc(prod(S,id).n)} ×</button>`:'').join('')}</div><select data-c="bez" aria-label="Dodaj produkt, którego nie jecie"><option value="">Dodaj produkt…</option>${opcjeProd()}</select><p class="mut" style="margin-top:8px">Przepisy z tymi produktami znikną z planu.</p></section>
   <section class="card"><h2>Kopia i drugi telefon</h2><p>Dane są tylko w tym telefonie. Skopiuj kod i wklej go w aplikacji na drugim telefonie, żeby mieć ten sam plan. Późniejsze zmiany nie przenoszą się same.</p><div class="row"><button class="btn" data-a="kod">Skopiuj kod</button><button class="btn alt" data-a="wklej">Wklej kod</button></div></section>
   <p class="mut">Wartości odżywcze są przybliżone, z typowych tabel produktów. Mięso, ryż, kasze i makarony ważysz przed gotowaniem.</p>`}
-const opisMk=o=>`Białko ${o.b}% (${Math.round(o.kcal*o.b/400)} g), tłuszcz ${o.t}% (${Math.round(o.kcal*o.t/900)} g), węglowodany ${100-o.b-o.t}% (${Math.round(o.kcal*(100-o.b-o.t)/400)} g)`;
+const opisCel=o=>{const p=Math.round((CELM[o.cel]||0)*100);return`Cel: ${CELN[o.cel]}, ${kcalDnia(o)} kcal${p?` (${p>0?'+':'−'}${Math.abs(p)}%)`:''}`};
+function opisMk(o){const m=makro(o),K=m.kcal,W=o.waga>0?o.waga:0,kg=g=>W?`, ${licz(g/W)} g/kg`:'',pr=g=>Math.round(g/K*100)+'%';
+  let h=`<p>Białko <b>${Math.round(m.b)} g</b> (${pr(m.b*4)}${kg(m.b)})<br>Tłuszcz <b>${Math.round(m.t)} g</b> (${pr(m.t*9)}${kg(m.t)})<br>Węglowodany <b>${Math.round(Math.max(0,m.w))} g</b> (${pr(Math.max(0,m.w)*4)}${kg(Math.max(0,m.w))})${o.tr.length&&o.trk?`, w dzień treningowy ${Math.round(Math.max(0,m.w)+o.trk/4)} g${kg(Math.max(0,m.w)+o.trk/4)}`:''}</p>`;
+  const u=[];if(o.tryb==='gkg'&&!W)u.push('Wpisz masę ciała. Do tego czasu makro liczy się z procentów.');
+  if(m.w<0)u.push('Białko i tłuszcz przekraczają kalorie. Obniż je albo zwiększ kalorie.');
+  else if(W&&m.w/W<3)u.push('Mało węglowodanów przy treningach wytrzymałościowych (poniżej 3 g/kg). Zmniejsz deficyt lub tłuszcz albo zaznacz dni treningowe.');
+  if(m.t*9/K<.2)u.push('Tłuszcz poniżej 20% kalorii to mało na dłuższy czas.');
+  if((CELM[o.cel]||0)<=-.2)u.push('Szybsze chudnięcie stosuj krótko i nie przy ciężkich blokach treningowych.');
+  return h+u.map(x=>`<p class="info" style="margin:8px 0 0;padding:8px 12px">${x}</p>`).join('')}
 const opcjeProd=w=>Object.values({...PROD0,...S.prod}).sort((a,b)=>a.n.localeCompare(b.n,'pl')).map(p=>`<option value="${p.id}" ${p.id===w?'selected':''}>${esc(p.n)}</option>`).join('');
 
 function okno(t,h){const d=$('#dlg');d.innerHTML=`<div class="dh"><h2>${esc(t)}</h2><button data-a="zamk" aria-label="Zamknij">×</button></div><div class="db">${h}</div>`;if(!d.open)d.showModal();d.scrollTop=0}
@@ -133,7 +147,7 @@ const wiersz=x=>`<div class="w" style="border-top:1px solid var(--line);padding:
 const czytajSk=()=>[...document.querySelectorAll('#sk .w')].map(e=>({p:e.querySelector('[data-x=p]').value,g:+e.querySelector('[data-x=g]').value||0,i:e.querySelector('[data-x=i]').checked,o:e.querySelector('[data-x=p]').value==='odzywka'&&e.querySelector('[data-x=i]').checked}));
 function edSuma(){const n=baza(S,{ing:czytajSk()});$('#edn').textContent=`Razem: ${Math.round(n.kcal)} kcal, białko ${Math.round(n.b)} g, tłuszcz ${Math.round(n.t)} g, węglowodany ${Math.round(n.w)} g`}
 function nowyProd(){okno('Nowy produkt',`<form data-f="produkt" class="card"><label class="f"><span>Nazwa</span><input name="n" required maxlength="60"></label><label class="f"><span>Kategoria na liście zakupów</span><select name="kat">${KAT.map((n,i)=>`<option value="${i}">${n}</option>`).join('')}</select></label><h3>Wartości z etykiety na 100 g</h3><div class="g2">${[['kcal','Kalorie',900],['b','Białko (g)',100],['t','Tłuszcz (g)',100],['w','Węglowodany (g)',100]].map(([k,n,m])=>`<label class="f"><span>${n}</span><input name="${k}" type="number" inputmode="decimal" step="0.1" min="${k==='kcal'?1:0}" max="${m}" required></label>`).join('')}</div><label class="f"><span>Waga jednej sztuki w gramach (opcjonalnie)</span><input name="szt" type="number" inputmode="decimal" min="0" max="3000"></label><label class="chk prze"><input type="checkbox" name="m"><span class="x">Zawiera mleko</span></label><label class="chk prze"><input type="checkbox" name="e"><span class="x">Zawiera jajko</span></label><button class="btn">Zapisz produkt</button></form>`)}
-function kalk(i){okno('Kalorie: '+S.os[i].n,`<form data-f="kalk" data-o="${i}" class="card"><div class="g2"><label class="f"><span>Płeć</span><select name="p"><option value="5">Mężczyzna</option><option value="-161" ${i?'selected':''}>Kobieta</option></select></label><label class="f"><span>Wiek</span><input name="w" type="number" inputmode="numeric" min="18" max="100" required></label><label class="f"><span>Waga (kg)</span><input name="m" type="number" inputmode="decimal" step="0.1" min="35" max="250" required></label><label class="f"><span>Wzrost (cm)</span><input name="h" type="number" inputmode="numeric" min="130" max="220" required></label></div><label class="f"><span>Aktywność</span><select name="a"><option value="1.3">Praca siedząca, mało ruchu</option><option value="1.45">Praca siedząca, 1–3 treningi w tygodniu</option><option value="1.6">4–5 treningów lub praca w ruchu</option><option value="1.8">Trening prawie codziennie</option></select></label><label class="f"><span>Cel</span><select name="c"><option value="1">Utrzymać wagę</option><option value="0.87">Powoli schudnąć</option><option value="1.1">Przybrać na masie</option></select></label><button class="btn">Policz i ustaw</button><p class="mut" style="margin-top:12px">To szacunek wzorem Mifflina-St Jeora. Nie stosuj go w ciąży, podczas karmienia piersią ani przy chorobach wymagających diety, wtedy kaloryczność ustal z lekarzem lub dietetykiem. Jeśli dodajesz kalorie w dni treningowe, wybierz tu aktywność bez treningów.</p></form>`)}
+function kalk(i){okno('Kalorie: '+S.os[i].n,`<form data-f="kalk" data-o="${i}" class="card"><div class="g2"><label class="f"><span>Płeć</span><select name="p"><option value="5">Mężczyzna</option><option value="-161" ${i?'selected':''}>Kobieta</option></select></label><label class="f"><span>Wiek</span><input name="w" type="number" inputmode="numeric" min="18" max="100" required></label><label class="f"><span>Waga (kg)</span><input name="m" type="number" inputmode="decimal" step="0.1" min="35" max="250" required value="${S.os[i].waga||''}"></label><label class="f"><span>Wzrost (cm)</span><input name="h" type="number" inputmode="numeric" min="130" max="220" required></label></div><label class="f"><span>Aktywność</span><select name="a"><option value="1.3">Praca siedząca, mało ruchu</option><option value="1.45">Praca siedząca, 1–3 treningi w tygodniu</option><option value="1.6">4–5 treningów lub praca w ruchu</option><option value="1.8">Trening prawie codziennie</option></select></label><button class="btn">Policz i ustaw</button><p class="mut" style="margin-top:12px">To szacunek wzorem Mifflina-St Jeora. Nie stosuj go w ciąży, podczas karmienia piersią ani przy chorobach wymagających diety, wtedy kaloryczność ustal z lekarzem lub dietetykiem. Wynik to kalorie na utrzymanie wagi. Jeśli zaznaczasz dni treningowe, wybierz tu aktywność bez treningów, bo w te dni kalorie dochodzą osobno.</p></form>`)}
 const koduj=()=>{const b=new TextEncoder().encode(JSON.stringify(S));let s='';b.forEach(c=>s+=String.fromCharCode(c));return'DIETA1:'+btoa(s)};
 const dekoduj=t=>{t=t.trim();if(!t.startsWith('DIETA1:'))throw 0;const x=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.slice(7).replace(/\s/g,'')),c=>c.charCodeAt(0))));if(x.v!==1||!Array.isArray(x.os))throw 0;return scal(x)};
 async function kopiuj(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch(e){okno('Skopiuj ręcznie',`<div class="card"><textarea rows="10" readonly>${esc(t)}</textarea></div>`)}}
@@ -157,14 +171,15 @@ const A={
  skl(){$('#sk').insertAdjacentHTML('beforeend',wiersz({p:'maka',g:50,i:false}));edSuma()},sklus(v,e){e.closest('.w').remove();edSuma()},
  uswl(i){stanZak().wl.splice(+i,1);rys()},odznacz(){stanZak().ok={};rys()},
  async wyslij(){const t=tekstZak();if(navigator.share){try{await navigator.share({text:t});return}catch(e){if(e.name==='AbortError')return}}kopiuj(t,'Lista skopiowana')},
- kalk(i){kalk(+i)},tr(v,e){przel(S.os[+e.dataset.o].tr,+v);rys()},bezus(id){przel(S.bez,id);rys()},
+ kalk(i){kalk(+i)},tryb(v,e){S.os[+e.dataset.o].tryb=v;rys()},bezus(id){przel(S.bez,id);rys()},
  kod(){kopiuj(koduj(),'Kod skopiowany')},
  wklej(){okno('Wklej kod',`<form data-f="kod" class="card"><p class="mut">Zastąpi to wszystkie dane w tym telefonie.</p><label class="f"><span>Kod z drugiego telefonu</span><textarea name="t" rows="6" required></textarea></label><button class="btn">Wczytaj</button></form>`)}
 };
 document.addEventListener('click',e=>{if(e.target===$('#dlg')){$('#dlg').close();return}const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset.v,b)});
-document.addEventListener('change',e=>{const t=e.target,c=t.dataset.c,o=t.dataset.o,k=t.dataset.k;if(t.closest('#sk')){edSuma();return}if(!c){if(t.dataset.i==='ud'||t.dataset.i==='mk')zapisz();return}
+document.addEventListener('change',e=>{const t=e.target,c=t.dataset.c,o=t.dataset.o,k=t.dataset.k;if(t.closest('#sk')){edSuma();return}if(!c){if(t.dataset.i==='cel'){const x=S.os[o];if(x.tryb==='gkg'){x.bkg=CELB[x.cel];$('main [data-k=bkg][data-o="'+o+'"]').value=x.bkg;$('#mk'+o).innerHTML=opisMk(x);toast('Białko ustawione na '+licz(x.bkg)+' g/kg, możesz je zmienić')}}if(['ud','mk','cel'].includes(t.dataset.i))zapisz();return}
   if(c==='kup'){stanZak().ok[t.dataset.v]=t.checked?1:0;zapisz();return}
-  if(c==='os'){const v=Math.round(+t.value);S.os[o][k]=Math.min(+t.max,Math.max(+t.min,v||0));if(k==='kcal')S.start=1;if(v!==S.os[o][k])toast('Ustawiono '+S.os[o][k]+' kcal, najbliższą dozwoloną wartość')}
+  if(c==='trd'){przel(S.os[o].tr,+t.dataset.v)}
+  if(c==='os'){const v=k==='waga'?Math.round(+t.value*10)/10:Math.round(+t.value);if(k==='waga'&&!t.value){S.os[o].waga=0}else{S.os[o][k]=Math.min(+t.max,Math.max(+t.min,v||0));if(k==='kcal')S.start=1;if(v!==S.os[o][k])toast('Ustawiono '+licz(S.os[o][k])+(k==='waga'?' kg':' kcal')+', najbliższą dozwoloną wartość')}}
   if(c==='pos'){const m=S.os[o].m;m[k]=t.checked?1:0;if(!m.s&&!m.o&&!m.p&&!m.k&&m.d==='brak'){m[k]=1;toast('Zostaw przynajmniej jeden posiłek')}if(k==='s'&&!m.s&&m.d==='jak')m.d='inny'}
   if(c==='dr'){S.os[o].m.d=t.value==='jak'&&!S.os[o].m.s?'inny':t.value}
   if(c==='reg')S.reg[o][k]=t.checked?1:0;
@@ -175,7 +190,8 @@ document.addEventListener('change',e=>{const t=e.target,c=t.dataset.c,o=t.datase
 document.addEventListener('input',e=>{const t=e.target,i=t.dataset.i,o=t.dataset.o,k=t.dataset.k;if(t.closest('#sk')){edSuma();return}if(!i)return;
   if(i==='szuk'){szuk=t.value;$('#lp').innerHTML=listaPrz()}
   if(i==='os'){S.os[o].n=t.value.trim()||'Osoba '+(+o+1);zapisz()}
-  if(i==='mk'){S.os[o][k]=+t.value;$('#mk'+o).textContent=opisMk(S.os[o])}
+  if(i==='mk'){S.os[o][k]=+t.value;$('#mk'+o).innerHTML=opisMk(S.os[o])}
+  if(i==='cel'){S.os[o].cel=+t.value;$('#cel'+o).textContent=opisCel(S.os[o]);$('#mk'+o).innerHTML=opisMk(S.os[o])}
   if(i==='ud'){S.os[o].u[k]=+t.value;SLOTY.forEach(sl=>{const x=$('#u'+o+sl);if(x)x.textContent=NAZ[sl]+': '+Math.round(udzial(S.os[o],sl)*100)+'% kalorii'})}
   if(i==='waga')document.querySelectorAll('[data-w]').forEach(x=>x.textContent=+t.value>0?', '+Math.round(t.value*x.dataset.w)+' g':'')});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,D=new FormData(f),g=k=>D.get(k);
@@ -185,7 +201,7 @@ document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,D=new
     const r={id:ed.id||'w'+Date.now(),wl:1,n:g('n').trim(),sl:g('sl'),typ:g('typ').trim()||'Własne',min:+g('min'),szt:+g('szt')||0,d:D.has('d2')?2:1,tw:D.has('tw'),ing,sp:g('sp').trim(),k:g('k').split('\n').map(x=>x.trim()).filter(Boolean)};
     const i=S.rec.findIndex(x=>x.id===r.id);i<0?S.rec.push(r):S.rec[i]=r;fSl=r.sl;tab='prz';$('#dlg').close();rys();toast('Przepis zapisany')}
   if(f.dataset.f==='produkt'){const id='x'+Date.now(),s=+g('szt')||0;S.prod[id]={id,n:g('n').trim(),kat:+g('kat'),kcal:+g('kcal'),b:+g('b'),t:+g('t'),w:+g('w'),szt:s,jed:s?'szt':'',fl:(D.has('m')?'m':'')+(D.has('e')?'e':'')};$('#dlg').close();rys();toast('Produkt zapisany, użyjesz go w przepisach')}
-  if(f.dataset.f==='kalk'){const v=Math.round((10*g('m')+6.25*g('h')-5*g('w')+ +g('p'))*g('a')*g('c')/10)*10;const k=Math.max(1200,v);S.os[f.dataset.o].kcal=k;S.start=1;$('#dlg').close();rys();toast('Ustawiono '+k+' kcal')}
+  if(f.dataset.f==='kalk'){const v=Math.round((10*g('m')+6.25*g('h')-5*g('w')+ +g('p'))*g('a')/10)*10;const k=Math.max(1200,v),x=S.os[f.dataset.o];x.kcal=k;x.waga=+g('m');S.start=1;$('#dlg').close();rys();toast('Utrzymanie: '+k+' kcal. Cel ustaw suwakiem.')}
   if(f.dataset.f==='kod'){try{const x=dekoduj(g('t'));policz(x,tyg);S=x;$('#dlg').close();rys();toast('Dane wczytane')}catch(err){toast('To nie jest pełny kod. Skopiuj go jeszcze raz w całości.')}}
 });
 rys();
