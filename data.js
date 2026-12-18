@@ -104,12 +104,14 @@ oliwki|Oliwki|7|135|1.2|13|2|||
 musztarda|Musztarda|7|110|6|6|7|||s
 majonez|Majonez|7|700|1.3|76|2.5|||e
 soja|Sos sojowy|7|60|8|0|6|||s
+odzywka|Odżywka białkowa|7|380|75|6|8|30|miarka|ms
 `;
-const JEDN={kromka:['kromka','kromki','kromek','kromki'],plaster:['plaster','plastry','plastrów','plastra'],szt:['szt.','szt.','szt.','szt.'],'ząbek':['ząbek','ząbki','ząbków','ząbka'],puszka:['puszka','puszki','puszek','puszki'],kubek:['kubek','kubki','kubków','kubka'],kostka:['kostka','kostki','kostek','kostki']};
+const JEDN={kromka:['kromka','kromki','kromek','kromki'],plaster:['plaster','plastry','plastrów','plastra'],szt:['szt.','szt.','szt.','szt.'],'ząbek':['ząbek','ząbki','ząbków','ząbka'],puszka:['puszka','puszki','puszek','puszki'],kubek:['kubek','kubki','kubków','kubka'],kostka:['kostka','kostki','kostek','kostki'],miarka:['miarka','miarki','miarek','miarki']};
 
 // Przepisy na 1 porcję bazową. Składnik z "!" jest porcjowany osobno dla każdej osoby, reszta to wspólna masa.
+// "?" = osobno i tylko dla osób z odżywką (silnik sam dobiera ilość 0–45 g)
 // sl: s = śniadanie, p = przekąska, o = obiad, k = kolacja; d = na ile dni można zrobić; szt = sztuk z porcji
-const R=(id,sl,typ,n,min,d,szt,ing,sp,k,tw)=>({id,sl,typ,n,min,d,szt,ing:ing.split(' ').map(x=>{const i=x.endsWith('!');const[a,g]=x.replace('!','').split(':');return{p:a,g:+g,i}}),sp,k,tw:!!tw});
+const R=(id,sl,typ,n,min,d,szt,ing,sp,k,tw)=>({id,sl,typ,n,min,d,szt,ing:ing.split(' ').map(x=>{const o=x.endsWith('?'),i=o||x.endsWith('!');const[a,g]=x.replace(/[!?]$/,'').split(':');return{p:a,g:+g,i,o}}),sp,k,tw:!!tw});
 const PRZEPISY=[
 // ŚNIADANIA
 R('s1','s','Placki','Placki bananowo-owsiane',20,2,5,'banan:120 jajko:112 platki:50 jogurt:60 olej:5','cynamon',['Rozgnieć banany widelcem, dodaj jajka, jogurt, płatki i cynamon. Odstaw na 5 minut.','Smaż małe placki na lekko natłuszczonej patelni, po 2 minuty z każdej strony.','Wystudź i przełóż papierem. Smakują też na zimno.']),
@@ -131,9 +133,11 @@ R('s16','s','Pasty','Domowy hummus z papryką',10,2,0,'ciecierzyca:120 oliwa:8 c
 R('s17','s','Pasty','Pasta jajeczna ze szczypiorkiem',15,2,0,'jajko:112 jogurt:30 musztarda:5 szczypiorek:8 chleb:105! rzodkiewka:60!','pieprz',['Ugotuj jajka na twardo i posiekaj.','Wymieszaj z jogurtem, musztardą i szczypiorkiem.','Pakuj z chlebem i rzodkiewkami.'],1),
 R('s18','s','Pasty','Pasta z soczewicy i suszonych pomidorów',20,2,0,'soczewica:45 suszone:25 oliwa:5 czosnek:4 slonecznik:10 chleb:70! ogorek:80!','papryka wędzona, pieprz',['Ugotuj soczewicę do miękkości (ok. 12 minut) i odcedź.','Zblenduj z pomidorami, oliwą, czosnkiem i słonecznikiem.','Wystudź i spakuj do słoiczka.']),
 R('s19','s','Pasty','Pasta twarogowa z rzodkiewką',10,2,0,'twarog:120 jogurt:40 rzodkiewka:40 szczypiorek:8 razowy:105! pomidor:80!','pieprz',['Rozgnieć twaróg z jogurtem.','Dodaj startą rzodkiewkę i szczypiorek, dopraw.','Pakuj osobno z chlebem i pomidorem.']),
-R('s20','s','Owsianki','Nocna owsianka ze skyrem i borówkami',5,2,0,'platki:60 skyr:150 mleko:100 chia:8 miod:8 borowki:100','',['Wymieszaj wszystkie składniki oprócz borówek.','Rozlej do słoików, na wierzch daj borówki.','Zostaw w lodówce na noc.']),
-R('s21','s','Owsianki','Nocna owsianka szarlotkowa',10,2,0,'platki:60 jogurt:170 jablko:130 wloskie:12 miod:8 rodzynki:10','cynamon',['Zetrzyj jabłka i wymieszaj z cynamonem.','Dodaj płatki, jogurt, miód i rodzynki.','Przełóż do słoików, posyp orzechami, zostaw w lodówce na noc.']),
-R('s22','s','Owsianki','Nocna owsianka kakaowa z bananem',5,2,0,'platki:60 owsiany:180 banan:90 kakao:8 orzechowe:15 chia:8','',['Rozgnieć banana z masłem orzechowym i kakao.','Wymieszaj z płatkami, chia i napojem owsianym.','Przełóż do słoików, zostaw w lodówce na noc.']),
+R('s20','s','Owsianki','Nocna owsianka ze skyrem i borówkami',5,2,0,'platki:60 skyr:150 mleko:100 chia:8 miod:8 borowki:100 odzywka:20?','',['Wymieszaj wszystkie składniki oprócz borówek.','Rozlej do słoików, na wierzch daj borówki.','Zostaw w lodówce na noc.']),
+R('s21','s','Owsianki','Nocna owsianka szarlotkowa',10,2,0,'platki:60 jogurt:170 jablko:130 wloskie:12 miod:8 rodzynki:10 odzywka:20?','cynamon',['Zetrzyj jabłka i wymieszaj z cynamonem.','Dodaj płatki, jogurt, miód i rodzynki.','Przełóż do słoików, posyp orzechami, zostaw w lodówce na noc.']),
+R('s22','s','Owsianki','Nocna owsianka kakaowa z bananem',5,2,0,'platki:60 owsiany:180 banan:90 kakao:8 orzechowe:15 chia:8 odzywka:20?','',['Rozgnieć banana z masłem orzechowym i kakao.','Wymieszaj z płatkami, chia i napojem owsianym.','Przełóż do słoików, zostaw w lodówce na noc.']),
+R('s29','s','Placki','Placki proteinowe z bananem',20,2,5,'banan:100 jajko:84 platki:40 odzywka:25 jogurt:60 olej:5 borowki:60!','cynamon',['Rozgnieć banany, dodaj jajka, jogurt, płatki, odżywkę i cynamon. Odstaw na 5 minut.','Smaż małe placki na niewielkim ogniu, po 2 minuty z każdej strony. Z odżywką łatwiej się przypalają.','Borówki spakuj osobno.']),
+R('s30','s','Owsianki','Nocna owsianka proteinowa z malinami',5,2,0,'platki:60 odzywka:25 owsiany:200 chia:8 maliny:100','',['Wymieszaj odżywkę z napojem owsianym na gładko.','Dodaj płatki i chia, rozlej do słoików, na wierzch daj maliny.','Zostaw w lodówce na noc.']),
 R('s23','s','Z piekarnika','Pieczona owsianka z malinami',40,2,0,'platki:60 mleko:130 jajko:56 banan:50 maliny:80 migdaly:8 proszek:2','cynamon',['Rozgrzej piekarnik do 180°C. Rozgnieć banany, wymieszaj z jajkami i mlekiem.','Dodaj płatki, proszek i maliny, przelej do formy, posyp migdałami.','Piecz 30 minut, wystudź i pokrój na porcje. Pracy jest na 10 minut.']),
 R('s24','s','Z piekarnika','Owsiane brownie z czekoladą',40,2,0,'platki:55 skyr:100 jajko:56 banan:70 kakao:8 czekolada:10 proszek:3','',['Rozgrzej piekarnik do 180°C. Zblenduj wszystko oprócz czekolady.','Przelej do formy, posyp posiekaną czekoladą.','Piecz 25–28 minut, wystudź, pokrój.']),
 R('s25','s','Z piekarnika','Bułeczki twarogowe z szynką',35,2,2,'twarog:100 maka:60 jajko:28 proszek:4 slonecznik:5 szynka:40! pomidor:80!','oregano',['Rozgrzej piekarnik do 190°C. Zagnieć twaróg, mąkę, jajka i proszek, w razie potrzeby podsyp mąką.','Uformuj bułeczki, posyp słonecznikiem, piecz 20–22 minuty.','Pakuj z szynką i pomidorem.']),
@@ -141,12 +145,13 @@ R('s26','s','Z piekarnika','Zapiekane tortille z jajkiem i szpinakiem',25,2,0,'t
 R('s27','s','Z piekarnika','Pieczona jaglanka z jabłkiem',40,2,0,'jaglana:55 owsiany:170 jablko:120 rodzynki:12 migdaly:15 miod:5','cynamon',['Ugotuj kaszę w napoju owsianym (ok. 12 minut).','Wymieszaj ze startym jabłkiem, rodzynkami i cynamonem, przełóż do formy, posyp migdałami.','Piecz 25 minut w 180°C, wystudź i pokrój.']),
 R('s28','s','Z piekarnika','Frittata z blachy z ziemniakami',35,2,0,'jajko:140 ziemniaki:150 cebula:30 papryka:50 kielbasa:30 oliwa:3','papryka słodka, pieprz',['Pokrój ziemniaki w drobną kostkę i podgotuj 6 minut.','Wymieszaj z warzywami i kiełbasą w formie, zalej roztrzepanymi jajkami.','Piecz 22–25 minut w 180°C, pokrój w kwadraty.']),
 // PRZEKĄSKI
-R('p1','p','Przekąska','Skyr z owocami i orzechami',3,2,0,'skyr:150! truskawki:100! wloskie:10! miod:8!','',['Włóż wszystko warstwami do słoika.']),
+R('p1','p','Przekąska','Skyr z owocami i orzechami',3,2,0,'skyr:150! truskawki:100! wloskie:10! miod:8! odzywka:20?','',['Włóż wszystko warstwami do słoika.']),
 R('p2','p','Przekąska','Jabłko z masłem orzechowym',2,2,0,'jablko:180! orzechowe:20!','',['Jabłko zabierz w całości, masło orzechowe w małym pojemniku.']),
 R('p3','p','Przekąska','Serek wiejski z warzywami',5,2,0,'wiejski:200! rzodkiewka:50! ogorek:60! razowy:35!','pieprz',['Pokrój warzywa i spakuj osobno od serka.']),
 R('p4','p','Przekąska','Batoniki owsiane',30,2,2,'platki:30 banan:40 orzechowe:10 rodzynki:8 pestki:5','cynamon',['Rozgnieć banany z masłem orzechowym, dodaj resztę.','Rozprowadź w małej formie na 1,5 cm.','Piecz 18–20 minut w 180°C, wystudź, pokrój.']),
 R('p5','p','Przekąska','Hummus z marchewką i papryką',5,2,0,'hummus:50! marchew:80! papryka:80!','',['Pokrój warzywa w słupki i spakuj z hummusem.']),
-R('p6','p','Przekąska','Pudding chia z malinami',5,2,0,'chia:20 owsiany:150 maliny:80 miod:8','',['Wymieszaj chia z napojem i miodem, po 10 minutach zamieszaj ponownie.','Dodaj maliny, zostaw w lodówce na noc.']),
+R('p6','p','Przekąska','Pudding chia z malinami',5,2,0,'chia:20 owsiany:150 maliny:80 miod:8 odzywka:15?','',['Wymieszaj chia z napojem i miodem, po 10 minutach zamieszaj ponownie.','Dodaj maliny, zostaw w lodówce na noc.']),
+R('p8','p','Przekąska','Koktajl białkowy z bananem',3,2,0,'odzywka:30! owsiany:250! banan:100!','cynamon',['Zblenduj albo wstrząśnij w shakerze i przelej do butelki.']),
 R('p7','p','Przekąska','Banan i garść migdałów',1,2,0,'banan:120! migdaly:15!','',['Spakuj i gotowe.']),
 // OBIADY – bez nabiału, jajko tylko na twardo
 R('o1','o','Jednogarnkowe','Curry z kurczakiem i ciecierzycą',30,2,0,'kurczak:130 ciecierzyca:60 pomkroj:120 kokos:45 curry:15 cebula:40 olej:4 szpinak:30 ryz:65!','sól',['Podsmaż cebulę, dodaj kurczaka w kostce i pastę curry.','Wlej pomidory i mleczko kokosowe, dodaj ciecierzycę, duś 12 minut. Na koniec wrzuć szpinak.','Ugotuj ryż i szybko go wystudź przed włożeniem do lodówki.']),
